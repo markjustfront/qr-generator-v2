@@ -164,6 +164,29 @@
             border-top: 1px solid #f1f5f9;
         }
 
+        .footer-dev {
+            margin: 0.6rem 0 0;
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+            line-height: 1.4;
+        }
+
+        .footer-dev a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.25s;
+        }
+
+        .footer-dev a:hover,
+        .footer-dev a:focus-visible {
+            color: #475569;
+        }
+
+        .footer-dev a:focus-visible {
+            outline: 1px solid #475569;
+            outline-offset: 3px;
+        }
+
         .empty-state {
             color: #94a3b8;
             text-align: center;
@@ -223,6 +246,7 @@
 
         <div class="footer">
             Works offline • Powered by qrcode.js
+            <p class="footer-dev"><a href="https://markjustfront.github.io/ayllon-works/" target="_blank" rel="noopener">markjustfront · AYLLON WORKS</a></p>
         </div>
     </div>
 
