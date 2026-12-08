@@ -1,0 +1,476 @@
+/* QR Code Generator — Ayllon Works style
+   Visual language shared with Ayllon Works and the CV page: Jost, warm paper, ink, hairlines.
+   Self-contained. No third-party requests. */
+
+@font-face {
+  font-family: "Jost";
+  src: url("fonts/jost-variable.woff2") format("woff2-variations"),
+       url("fonts/jost-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f7f7f5;
+  --bg-warm: #f3f1eb;
+  --ink: #1f1f1d;
+  --muted: #5a5954;
+  --line: #d5d3cc;
+  --elevated: #fffcf8;
+  --focus: #1f1f1d;
+  --shadow: color-mix(in srgb, #1f1f1d 11%, transparent);
+  --sheen: color-mix(in srgb, #ffffff 55%, transparent);
+  --field-line: color-mix(in srgb, var(--ink) 45%, var(--line));
+  --btn-line: color-mix(in srgb, var(--ink) 55%, var(--line));
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131312;
+    --bg-warm: #191917;
+    --ink: #f3f2ee;
+    --muted: #b2b1a8;
+    --line: #2e2e2a;
+    --elevated: #1a1a18;
+    --focus: #f3f2ee;
+    --shadow: color-mix(in srgb, #000000 55%, transparent);
+    --sheen: color-mix(in srgb, #ffffff 4.5%, transparent);
+    --field-line: color-mix(in srgb, var(--ink) 35%, var(--line));
+    --btn-line: color-mix(in srgb, var(--ink) 55%, var(--line));
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; min-height: 100%; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Jost", "Segoe UI", "Helvetica Neue", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background:
+    radial-gradient(120% 70% at 50% -10%, var(--bg-warm), transparent 58%),
+    radial-gradient(90% 50% at 50% 100%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 62%),
+    var(--bg);
+}
+
+/* Fine paper grain: decorative only. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0.032;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body::after { opacity: 0.055; mix-blend-mode: overlay; }
+}
+
+::selection { background: var(--ink); color: var(--bg); }
+
+img, svg { display: block; max-width: 100%; height: auto; }
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  transition: text-decoration-color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+a:hover { text-decoration-color: var(--ink); }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10000;
+  padding: 0.5rem 0.85rem;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+.skip-link:focus { top: 1rem; outline-color: var(--bg); }
+
+/* Page */
+.page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4.5rem 1.25rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Hero */
+.hero { width: min(40rem, 100%); text-align: center; }
+
+.kicker {
+  margin: 0 0 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kicker-mark { width: 1.35rem; height: 1.35rem; }
+
+h1 {
+  margin: 0;
+  font-weight: 300;
+  font-size: clamp(2.3rem, 6vw + 0.4rem, 3.9rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.rule {
+  width: 2.25rem;
+  height: 1px;
+  margin: 1.8rem auto 1.4rem;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  border: 0;
+}
+
+.tagline {
+  margin: 0;
+  font-size: clamp(0.8rem, 0.4vw + 0.74rem, 0.92rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* Workspace: controls + preview */
+.workspace {
+  width: min(60rem, 100%);
+  margin-top: 3.25rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  align-items: stretch;
+}
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1.5rem 1.6rem;
+  border: 1px solid var(--line);
+  background: var(--elevated);
+  box-shadow: inset 0 1px 0 var(--sheen), 0 12px 28px -20px var(--shadow);
+}
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(165deg, var(--sheen), transparent 46%);
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h2 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.panel-num {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+/* Form */
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+textarea, select {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--field-line);
+  border-radius: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+textarea {
+  min-height: 9rem;
+  padding: 0.85rem 1rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+textarea::placeholder { color: var(--muted); opacity: 1; }
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 2.9rem;
+  padding: 0.6rem 2.6rem 0.6rem 1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235a5954' stroke-width='1.4'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1rem 1rem;
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b2b1a8' stroke-width='1.4'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+  }
+}
+
+textarea:hover, select:hover, .color-field:hover { border-color: var(--ink); }
+textarea:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--ink); }
+
+.hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0 1.6rem;
+}
+.option { display: flex; flex-direction: column; min-width: 0; }
+
+/* Colour picker: swatch + hex */
+.color-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.9rem;
+  padding: 0.35rem 1rem 0.35rem 0.4rem;
+  background: var(--bg);
+  border: 1px solid var(--field-line);
+  transition: border-color 0.2s ease;
+}
+.color-field:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--ink); }
+input[type="color"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 1px solid var(--field-line);
+  background: none;
+  cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; }
+input[type="color"]::-moz-color-swatch { border: 0; }
+.color-hex {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.4rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.btn .ico { width: 1.05rem; height: 1.05rem; flex: none; }
+
+.btn-primary {
+  width: 100%;
+  margin-top: auto;
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+}
+.btn-primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+
+.btn-secondary {
+  width: 100%;
+  margin-top: 1.25rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--btn-line);
+}
+.btn-secondary:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Preview */
+.qr-container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 20rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--field-line);
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--ink) 2.5%, transparent) 10px 11px);
+}
+
+/* The QR itself always sits on white so scanners read it in dark mode too. */
+#qrcode {
+  background: #ffffff;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 30px -22px var(--shadow);
+  max-width: 100%;
+}
+#qrcode canvas, #qrcode img { display: block; max-width: 100%; height: auto !important; }
+#qrcode img { width: auto; }
+
+.empty-state {
+  color: var(--muted);
+  text-align: center;
+  padding: 2rem 1rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+}
+.empty-state svg { width: 3.5rem; height: 3.5rem; margin: 0 auto; }
+.empty-state p { margin: 1rem 0 0; }
+.msg-error { color: var(--ink); }
+.msg-error strong { font-weight: 500; }
+
+.preview-meta {
+  margin: 0.9rem 0 0;
+  min-height: 1.3rem;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Footer */
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 2.25rem 1.25rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+footer::before {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  margin: 0 auto 0.35rem;
+}
+footer p { margin: 0; }
+
+/* AYLLON WORKS credit (markup unchanged; colours matched to the brand) */
+.footer-dev {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.footer-dev a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  padding: 0.5rem 0 0.14em;
+}
+.footer-dev a:hover,
+.footer-dev a:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
+.footer-dev a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* Two columns on wider screens */
+@media (min-width: 52rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  .panel { padding: 1.8rem 1.8rem 1.8rem; }
+}
+
+@media (max-width: 30rem) {
+  .page { padding-top: 3rem; }
+  .workspace { margin-top: 2.4rem; }
+  .panel { padding: 1.35rem 1.15rem 1.35rem; }
+  .options { grid-template-columns: 1fr; }
+  .qr-container { min-height: 16rem; padding: 1rem; }
+}
+
+/* Reduced motion: no transitions or animations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
